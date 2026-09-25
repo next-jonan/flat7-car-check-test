@@ -55,56 +55,85 @@
       text-align: center;
     }
 
-    /* 結果画面の任意質問「いつ頃乗れたら嬉しいですか？」 */
-    .timing-box {
-      margin-top: 18px;
-      border: 1px solid #f1d9e4;
-      border-radius: 8px;
-      background: #ffffff;
-      padding: 16px;
+    /* 結果画面の任意質問「いつ頃乗れたら嬉しいですか？」
+       結果の説明カード（白地・細枠）と見分けがつくよう、色付きの地と太枠で「答える場所」と分かる見た目にする。
+       ページ全体の #flat7-car-diagnosis button { font: inherit } に負けないよう、ID付きで指定する。 */
+    #flat7-car-diagnosis .timing-box {
+      position: relative;
+      margin-top: 28px;
+      border: 2px solid #e85f96;
+      border-radius: 12px;
+      background: #fff0f6;
+      padding: 26px 16px 16px;
+      box-shadow: 0 8px 20px rgba(232, 95, 150, 0.15);
     }
-    .timing-box h3 {
-      margin: 0;
-      color: #2f2630;
-      font-size: 16px;
+    #flat7-car-diagnosis .timing-label {
+      position: absolute;
+      top: -14px;
+      left: 14px;
+      display: inline-block;
+      border-radius: 999px;
+      background: #e85f96;
+      padding: 4px 12px;
+      color: #ffffff;
+      font-size: 13px;
       font-weight: 800;
       line-height: 1.5;
     }
-    .timing-box h3 small {
-      margin-left: 6px;
-      color: #806d78;
-      font-size: 12px;
-      font-weight: 700;
+    #flat7-car-diagnosis .timing-box h3 {
+      margin: 0;
+      color: #2f2630;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.5;
     }
-    .timing-options {
+    #flat7-car-diagnosis .timing-hint {
+      margin: 4px 0 0;
+      color: #9b5a78;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+    #flat7-car-diagnosis .timing-options {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
       margin-top: 12px;
     }
-    .timing-options button {
-      min-height: 48px;
-      border: 1px solid #f1d9e4;
-      border-radius: 8px;
-      background: #fff8fb;
+    #flat7-car-diagnosis .timing-options button {
+      min-height: 54px;
+      border: 2px solid #eaa6c2;
+      border-radius: 10px;
+      background: #ffffff;
+      box-shadow: 0 3px 0 #eaa6c2;
       padding: 8px 4px;
-      color: #30262d;
-      font: inherit;
+      color: #b64a78;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.3;
+      cursor: pointer;
+      transition: transform 120ms ease, box-shadow 120ms ease;
+    }
+    #flat7-car-diagnosis .timing-options button:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #eaa6c2;
+    }
+    #flat7-car-diagnosis .timing-options button.is-selected {
+      border-color: #e85f96;
+      background: #e85f96;
+      box-shadow: 0 3px 0 #c23f78;
+      color: #ffffff;
+    }
+    #flat7-car-diagnosis .timing-options button:disabled { cursor: default; }
+    #flat7-car-diagnosis .timing-options button:disabled:not(.is-selected) {
+      opacity: 0.5;
+      box-shadow: none;
+    }
+    #flat7-car-diagnosis .timing-thanks {
+      margin: 12px 0 0;
+      color: #c23f78;
       font-size: 14px;
       font-weight: 800;
-      cursor: pointer;
-    }
-    .timing-options button.is-selected {
-      border-color: #e85f96;
-      background: #fff0f6;
-      color: #c23f78;
-    }
-    .timing-options button:disabled { cursor: default; }
-    .timing-thanks {
-      margin: 10px 0 0;
-      color: #806d78;
-      font-size: 13px;
-      font-weight: 700;
     }
 </style>
 
@@ -891,13 +920,15 @@ body.flat7-diagnosis-page .is-layout-constrained > :where(#flat7-car-diagnosis) 
         <div class="feature-grid" data-result-features=""></div>
 
         <div class="timing-box">
-          <h3><span data-timing-car=""></span>、いつ頃乗れたら嬉しいですか？<small>任意</small></h3>
+          <span class="timing-label">ひとつだけ教えてください（任意）</span>
+          <h3><span data-timing-car=""></span>、いつ頃乗れたら嬉しいですか？</h3>
+          <p class="timing-hint">近いものをタップするだけでOKです</p>
           <div class="timing-options" data-timing-options="">
             <button type="button" data-timing="3ヶ月以内">3ヶ月以内</button>
             <button type="button" data-timing="半年〜1年">半年〜1年</button>
             <button type="button" data-timing="まだ先">まだ先かな</button>
           </div>
-          <p class="timing-thanks" data-timing-thanks="" hidden>ありがとうございます！ご提案の参考にさせていただきます。</p>
+          <p class="timing-thanks" data-timing-thanks="" hidden>✓ ありがとうございます！ご提案の参考にさせていただきます。</p>
         </div>
 
         <div class="note-box">
