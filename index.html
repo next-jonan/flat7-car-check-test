@@ -1137,6 +1137,82 @@ function canSendTalk() {
   return !!context && context.type === "utou";
 }
 
+/* ---------- あいさつの4択カルーセルから ?go= 付きで開かれたとき ----------
+   押したボタンを記録してから、それぞれの行き先へ進む。
+   car=そのまま診断 / price=料金シミュレーション / motikata=持ち方診断 / staff=トークに相談を送って閉じる */
+
+const NAV_DEST = {
+  price: "https://flat7lp-nj.bex.jp/price_check/",
+  motikata: "https://flat7lp-nj.bex.jp/carmotikata.html"
+};
+const NAV_KEYS = ["car", "price", "motikata", "staff"];
+
+function navParam() {
+  try {
+    const params = new URLSearchParams(location.search);
+    let go = params.get("go");
+    if (!go) {
+      const state = params.get("liff.state");
+      if (state) go = new URLSearchParams(state.replace(/^[^?]*\?/, "")).get("go");
+    }
+    return NAV_KEYS.indexOf(go) >= 0 ? go : "";
+  } catch (e) {
+    return "";
+  }
+}
+
+function showNavCover(text) {
+  let cover = document.getElementById("flat7-nav-cover");
+  if (!cover) {
+    cover = document.createElement("div");
+    cover.id = "flat7-nav-cover";
+    cover.style.cssText = "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;" +
+      "justify-content:center;padding:24px;background:#fff8fb;color:#30262d;font-size:17px;" +
+      "font-weight:700;line-height:1.7;text-align:center;";
+    document.body.appendChild(cover);
+  }
+  cover.textContent = text;
+}
+
+const navGo = navParam();
+if (navGo && navGo !== "car") showNavCover("ページを開いています…");
+
+function runNav(ok) {
+  const idToken = ok && liff.isLoggedIn() ? liff.getIDToken() : "";
+  const logged = Promise.race([
+    postToSheet({ action: "nav", choice: navGo, idToken: idToken || "", inLine: !!(ok && liff.isInClient()) })
+      .catch(function () {}),
+    new Promise(function (resolve) { setTimeout(resolve, 2500); })
+  ]);
+  logged.then(function () {
+    if (NAV_DEST[navGo]) {
+      location.replace(NAV_DEST[navGo]);
+      return;
+    }
+    if (navGo !== "staff") return;
+    // この文言は Lステップのキーワード応答「スタッフに相談したい」と完全一致させること
+    if (canSendTalk()) {
+      liff.sendMessages([{ type: "text", text: "スタッフに相談したい" }])
+        .then(function () { liff.closeWindow(); })
+        .catch(function () {
+          showNavCover("お手数ですが、トーク画面に「スタッフに相談したい」と送ってください。スタッフよりお返事します。");
+        });
+    } else {
+      showNavCover("お手数ですが、フラット7のトーク画面に「スタッフに相談したい」と送ってください。スタッフよりお返事します。");
+    }
+  });
+}
+
+if (navGo) {
+  liffReady.then(function (ok) {
+    // LIFF は ?liff.state 付きで開いたあと、?go= 付きのURLへ開き直すことがある。
+    // 開き直しを待ち、その後のページで1回だけ記録する（二重記録を防ぐ）
+    const direct = new URLSearchParams(location.search).get("go") === navGo;
+    if (direct) runNav(ok);
+    else setTimeout(function () { runNav(ok); }, 1500);
+  });
+}
+
 function saveResult(carId) {
   saved.logId = "";
   saved.logIdPromise = liffReady.then(function (ok) {
